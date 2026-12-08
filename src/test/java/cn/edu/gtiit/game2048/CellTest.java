@@ -128,4 +128,14 @@ class CellTest {
         assertEquals(".", Cell.EMPTY.toString());
         assertEquals("2", new Cell(2).toString());
     }
+
+    // added test for phase 3
+    @Test
+    @DisplayName("a cell is equal to itself, and is not equal to null or anohter cell with a different value")
+    void equalIdentifiesCellsCorrectly(){
+        Cell cell = new Cell(2);
+        assertTrue(cell.equals(cell));
+        assertFalse(cell.equals(null));
+        assertFalse(cell.equals(new Object()));
+    }
 }

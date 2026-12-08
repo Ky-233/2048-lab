@@ -593,4 +593,34 @@ class BoardTest {
         assertTrue(description.contains("8"));
         assertTrue(description.contains("16"));
     }
+
+    // added test for phase 3
+    @Test
+    @DisplayName("toString converts the coordinates properly")
+    void toStringGivesCorrectCoord() {
+        assertEquals("(0, 1)", new Board.Position(0,1).toString());
+    }
+
+    // tests both the behavior of moveDown and isLosingBoard not covered previously
+    @Test
+    @DisplayName("a downward move merges two top-down adjacent cells of same values to the bottom")
+    void isLosingBoardReturnsFalseForSuccessfulDownwardMove(){
+        Board board = Board.of(new int[][]{
+            {2, 4, 8},
+            {2, 16, 32},
+            {2, 32, 16},
+        }); 
+        assertTrue(board.isFull());
+        assertFalse(board.isLosingBoard());
+
+        boolean changed = board.moveDown();
+
+        assertArrayEquals(new int[][]{
+            {0, 4, 8},
+            {2, 16, 32},
+            {4, 32, 16},
+        }, valuesOf(board));
+        assertTrue(changed);
+        assertEquals(4, board.getScore());
+    }
 }
