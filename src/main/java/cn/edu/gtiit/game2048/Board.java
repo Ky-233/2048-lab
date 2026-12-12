@@ -128,6 +128,9 @@ public final class Board {
         this.random = other.random;
         this.score = other.score;
         this.grid = other.grid.clone();
+        for (int i = 0; i < size; i++) {
+            this.grid[i] = other.grid[i].clone();
+        }
     }
 
     /**
