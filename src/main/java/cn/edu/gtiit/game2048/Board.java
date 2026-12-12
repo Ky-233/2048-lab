@@ -477,14 +477,20 @@ public final class Board {
             }
             // Merge each tile into the previous one when possible, starting at the top edge
             List<Cell> merged = new ArrayList<>();
+            // track whether the last tile was created by a merge during this move
+            boolean lastMerged = false;
             for (Cell tile : tiles) {
                 int last = merged.size() - 1;
-                if (last >= 0 && merged.get(last).canMergeWith(tile)) {
+                if (last >= 0 && !lastMerged && merged.get(last).canMergeWith(tile)) {
                     Cell mergedCell = merged.get(last).mergeWith(tile);
                     merged.set(last, mergedCell);
                     score += mergedCell.getValue();
-                } else {
+                    lastMerged = true;
+                }
+                else {
                     merged.add(tile);
+                    // the newly added tile is still eligible for merging
+                    lastMerged = false;
                 }
             }
             // Fill up with empty cells
