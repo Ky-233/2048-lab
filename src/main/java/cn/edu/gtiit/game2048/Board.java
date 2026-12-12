@@ -603,7 +603,7 @@ public final class Board {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(size, score, grid);
+        return Objects.hash(size, score, Arrays.deepHashCode(grid));
     }
 
     /**
