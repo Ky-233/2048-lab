@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -622,5 +623,69 @@ class BoardTest {
         }, valuesOf(board));
         assertTrue(changed);
         assertEquals(4, board.getScore());
+    }
+
+    // added in phase 5
+    @Test
+    @DisplayName("a board equals itself but not null or an object of another type")
+    void boardEqualsItselfButRejectsNullAndOtherTypes() {
+        Board board = Board.of(new int[][]{{2}});
+
+        assertTrue(board.equals(board));
+        assertFalse(board.equals(null));
+        assertFalse(board.equals(new Object()));
+    }
+
+    @Test
+    @DisplayName("all directions return false and preserve a board with no available moves")
+    void allDirectionsReturnFalseWhenNoMoveIsPossible() {
+        int[][] values = {
+                {2, 4},
+                {4, 2}
+        };  // this board is a losing board, no move available
+        Board board = Board.of(values);
+
+        assertFalse(board.move(Board.Direction.LEFT));
+        assertFalse(board.move(Board.Direction.RIGHT));
+        assertFalse(board.move(Board.Direction.UP));
+        assertFalse(board.move(Board.Direction.DOWN));
+
+        assertArrayEquals(values, valuesOf(board));
+        assertEquals(0, board.getScore());
+    }
+
+    @Test
+    @DisplayName("out-of-bounds positions trigger the explicit position validation")
+    void invalidPositionsTriggerExplicitValidation() {
+        Board board = Board.of(new int[][]{
+            {2, 4},
+            {8, 16}
+        });
+
+        // distinguish explicit validation from implicit array bounds checking
+        assertThrowsExactly(IndexOutOfBoundsException.class,
+            () -> board.getCell(2, 0));
+        assertThrowsExactly(IndexOutOfBoundsException.class,
+            () -> board.setCell(0, 2, new Cell(2)));
+    }
+
+    @Test
+    @DisplayName("identical random seeds produce identical tile placements and values")
+    void identicalSeedsProduceIdenticalRandomTiles() {
+        int[][] values = {
+                {0, 2, 0},
+                {4, 0, 8},
+                {0, 0, 0}
+        };
+
+        Board first = Board.of(values, new Random(42));
+        Board second = Board.of(values, new Random(42));
+
+        for (int i = 0; i < 6; i++) {
+            assertTrue(first.addRandomTile());
+            assertTrue(second.addRandomTile());
+
+            assertArrayEquals(valuesOf(first), valuesOf(second));
+        }
     }
 }
